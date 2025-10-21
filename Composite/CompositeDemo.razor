@@ -1,0 +1,79 @@
+@page "/composite-demo"
+@namespace Composite.Pages
+@using Composite.CompositeDemo
+@using Composite.NoComposite
+
+<h3>Composite Design Pattern Demo</h3>
+
+<p>
+    El patrón Composite permite tratar elementos individuales y grupos de elementos de forma uniforme.
+</p>
+
+<h4>1. Setup (Usando Composite Pattern)</h4>
+
+<button class="btn btn-primary" @onclick="MoveMasterGroup">Move Master Group (10, 20)</button>
+
+<pre>
+    Master Group antes de Move: @initialDrawOutput
+</pre>
+
+<pre>
+    Master Group después de Move: @movedDrawOutput
+</pre>
+
+<hr/>
+
+<h4>2. Comparación (Usando el diseño NO Composite)</h4>
+
+@{
+    var simpleDot = new SimpleDot(300, 300);
+    var simpleCircle = new SimpleCircle(350, 350, 8);
+
+    var graphicGroup = new GraphicGroup();
+    graphicGroup.AddDot(simpleDot);
+    graphicGroup.AddCircle(simpleCircle);
+}
+
+<p>
+    El código cliente (Blazor) aquí tiene que saber si está llamando a 
+    <code>simpleDot.Move(x, y)</code> o a <code>graphicGroup.MoveGroup(x, y)</code>.
+    <strong>No hay uniformidad.</strong>
+</p>
+<pre>
+    @graphicGroup.DrawGroup()
+</pre>
+
+
+@code {
+    // Para la demostración del Composite
+    private CompoundGraphic masterGroup;
+    private string initialDrawOutput = "";
+    private string movedDrawOutput = "";
+    
+    protected override void OnInitialized()
+    {
+        // Setup del Master Group (el cliente solo interactúa con el COMPONENT principal)
+        masterGroup = new CompoundGraphic();
+        var group1 = new CompoundGraphic();
+        
+        // Inicialización de elementos que ahora SÓLO ocurre aquí
+        group1.Add(new Circle(10, 10, 5));
+        group1.Add(new Dot(50, 50));
+        group1.Add(new Dot(100, 100)); // Punto dentro del grupo
+        
+        masterGroup.Add(group1);
+        masterGroup.Add(new Circle(200, 200, 15));
+
+        initialDrawOutput = masterGroup.Draw();
+    }
+
+    private void MoveMasterGroup()
+    {
+        InvokeAsync(() =>
+        {
+            masterGroup.Move(10, 20);
+            movedDrawOutput = masterGroup.Draw();
+            StateHasChanged();
+        });
+    }
+}
